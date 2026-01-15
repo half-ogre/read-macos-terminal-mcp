@@ -63,4 +63,8 @@ Returns the text content of a terminal tab.
 
 ## License
 
-MIT
+This project is licensed under the terms found in the [LICENSE.md](LICENSE.md) file.
+
+## Support
+
+**No Support Guarantee:** This repository is provided as-is without any warranty or support guarantee, as outlined in the [LICENSE.md](LICENSE.md). While issues and pull requests are welcome, there are no guarantees of support or maintenance.
