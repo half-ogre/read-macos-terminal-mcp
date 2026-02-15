@@ -1,43 +1,26 @@
-BINARY_NAME := read-macos-terminal-mcp
-
-.PHONY: help build test lint install uninstall clean
+APP_NAME := ReadTerminalMCP
+APP_DIR := app
+APP_BUNDLE := Read macOS Terminal MCP.app
+.PHONY: help build test clean
 
 .DEFAULT_GOAL := help
 
 help:
 	@echo "Available targets:"
-	@echo "  build      Build the binary"
-	@echo "  test       Run tests"
-	@echo "  lint       Run go vet, staticcheck, and check formatting"
-	@echo "  install    Build and register in Claude settings"
-	@echo "  uninstall  Remove from Claude settings"
-	@echo "  clean      Remove the binary"
+	@echo "  build        Build the app bundle"
+	@echo "  test         Run tests"
+	@echo "  clean        Remove built artifacts"
 
 build:
-	go mod tidy
-	go fmt ./...
-	go build -o $(BINARY_NAME)
+	cd $(APP_DIR) && swift build -c release
+	mkdir -p "$(APP_BUNDLE)/Contents/MacOS"
+	cp $(APP_DIR)/.build/release/$(APP_NAME) "$(APP_BUNDLE)/Contents/MacOS/"
+	cp $(APP_DIR)/Info.plist "$(APP_BUNDLE)/Contents/"
+	codesign --force --sign "Apple Development" "$(APP_BUNDLE)"
 
 test:
-	go test ./... -v
-
-lint:
-	go vet ./...
-	staticcheck ./...
-	@unformatted=$$(gofmt -l .); \
-	if [ -n "$$unformatted" ]; then \
-		echo "Files need formatting:"; \
-		echo "$$unformatted"; \
-		exit 1; \
-	else \
-		echo "All files formatted correctly"; \
-	fi
-
-install: build
-	./$(BINARY_NAME) --install-claude
-
-uninstall:
-	./$(BINARY_NAME) --uninstall-claude
+	cd $(APP_DIR) && swift test
 
 clean:
-	rm -f $(BINARY_NAME)
+	rm -rf "$(APP_BUNDLE)"
+	rm -rf $(APP_DIR)/.build

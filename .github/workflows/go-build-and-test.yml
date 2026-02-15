@@ -1,6 +1,6 @@
-name: Go build and test
+name: Build and test
 
-run-name: Build and test Go packages
+run-name: Build and test
 
 on:
   push:
@@ -9,52 +9,13 @@ on:
     branches: [ main ]
 
 jobs:
-  test:
-    name: Build and Test
-    runs-on: ubuntu-latest
+  build:
+    name: Build Swift App
+    runs-on: macos-latest
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.25'
-
-    - name: Download dependencies
-      run: go mod download
-
-    - name: Check formatting
-      run: |
-        if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
-          echo "The following files are not formatted:"
-          gofmt -s -l .
-          exit 1
-        fi
-
-    - name: Run go vet
-      run: go vet ./...
-
-    - name: Run staticcheck
-      uses: dominikh/staticcheck-action@v1
-      with:
-        version: "latest"
-
     - name: Build
-      run: go build -o read-macos-terminal-mcp
-
-    - name: Run tests
-      run: go test -v ./...
-
-    - name: Run tests with race detector
-      run: go test -v -race ./...
-
-    - name: Verify no uncommitted changes
-      run: |
-        if [[ -n $(git status --porcelain) ]]; then
-          echo "Error: There are uncommitted changes after build/test:"
-          git status --porcelain
-          git diff
-          exit 1
-        fi
+      run: cd app && swift build -c release

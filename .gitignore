@@ -1,1 +1,11 @@
-read-macos-terminal-mcp
+# Swift build artifacts
+app/.build/
+
+# Built app bundle
+Read macOS Terminal MCP.app/
+
+# Standalone binary (build artifact)
+ReadTerminalMCP
+
+# macOS
+.DS_Store
